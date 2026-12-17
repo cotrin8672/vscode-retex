@@ -6,7 +6,9 @@
 - retex の新しいバージョンが出たら、更新するか聞きます。公開から3日以上たったものだけが対象です。
 - 更新で困ったら「retex: 前のバージョンに戻す」で戻せます。
 - `retex lsp` を言語サーバーとして起動します。保存するとビルドされ、エラー・補完・ホバー・定義ジャンプが使えます。
-- PDF の表示と SyncTeX は [LaTeX Workshop](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop) を使います（一緒に入ります）。ビルドは retex の言語サーバーが行うので、LaTeX Workshop の自動ビルドとホバーは既定でオフにしています。
+- PDF の表示と SyncTeX は [LaTeX Workshop](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop) を使います（一緒に入ります）。ビルド・補完・ホバーは retex の言語サーバーが行うので、LaTeX Workshop の自動ビルド、補完、参照・引用・コマンドのホバーは既定でオフにしています。数式のホバープレビューは LaTeX Workshop のものを使います。
+- LaTeX Workshop のビルドボタン（緑の ▶）も retex でビルドします。保存時に自動でビルドされるので、普段は押す必要はありません。
+- 整形（フォーマット）はまだありません。retex に整形機能が入ったら対応する予定です。
 
 ## インストール
 

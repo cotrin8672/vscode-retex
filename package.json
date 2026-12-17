@@ -112,6 +112,8 @@
           ]
         }
       ],
+      "latex-workshop.intellisense.triggers.latex": [],
+      "latex-workshop.intellisense.package.enabled": false,
       "latex-workshop.hover.ref.enabled": false,
       "latex-workshop.hover.citation.enabled": false,
       "latex-workshop.hover.command.enabled": false
