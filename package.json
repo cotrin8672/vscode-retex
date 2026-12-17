@@ -1,0 +1,135 @@
+{
+  "name": "vscode-retex",
+  "displayName": "retex",
+  "description": "retex をインストール・更新し、retex lsp を言語サーバーとして使う",
+  "version": "0.1.0",
+  "publisher": "cotrin8672",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cotrin8672/vscode-retex.git"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "James-Yu.latex-workshop"
+  ],
+  "activationEvents": [
+    "onLanguage:latex",
+    "onLanguage:tex",
+    "onLanguage:bibtex"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "retex.checkForUpdates",
+        "title": "更新を確認",
+        "category": "retex"
+      },
+      {
+        "command": "retex.rollback",
+        "title": "前のバージョンに戻す",
+        "category": "retex"
+      },
+      {
+        "command": "retex.restartServer",
+        "title": "言語サーバーを再起動",
+        "category": "retex"
+      },
+      {
+        "command": "retex.showOutput",
+        "title": "ログを表示",
+        "category": "retex"
+      },
+      {
+        "command": "retex.menu",
+        "title": "メニュー",
+        "category": "retex"
+      }
+    ],
+    "configuration": {
+      "title": "retex",
+      "properties": {
+        "retex.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "自分で入れた retex のパス。指定すると、この拡張機能は retex のインストールと更新をしません。"
+        },
+        "retex.updates": {
+          "type": "string",
+          "enum": [
+            "ask",
+            "never"
+          ],
+          "enumDescriptions": [
+            "新しいバージョンが出たら更新するか聞く",
+            "自動では確認しない（提出前などに）"
+          ],
+          "default": "ask",
+          "description": "retex とこの拡張機能の更新を確認するか。"
+        },
+        "retex.minReleaseAgeDays": {
+          "type": "number",
+          "default": 3,
+          "minimum": 0,
+          "description": "公開からこの日数がたったリリースだけを更新の対象にする。"
+        },
+        "retex.checkIntervalDays": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "description": "更新を確認する間隔（日）。"
+        }
+      }
+    },
+    "configurationDefaults": {
+      "latex-workshop.latex.autoBuild.run": "never",
+      "latex-workshop.latex.tools": [
+        {
+          "name": "retex",
+          "command": "retex",
+          "args": [
+            "-synctex=1",
+            "-file-line-error",
+            "%DOC%"
+          ]
+        }
+      ],
+      "latex-workshop.latex.recipes": [
+        {
+          "name": "retex",
+          "tools": [
+            "retex"
+          ]
+        }
+      ],
+      "latex-workshop.hover.ref.enabled": false,
+      "latex-workshop.hover.citation.enabled": false,
+      "latex-workshop.hover.command.enabled": false
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "test": "tsc -p . && node --test \"out/test/*.test.js\"",
+    "package": "tsc -p . && vsce package",
+    "vscode:prepublish": "tsc -p ."
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "~1.90.0",
+    "@vscode/vsce": "^3.0.0",
+    "typescript": "^5.6.0"
+  }
+}
