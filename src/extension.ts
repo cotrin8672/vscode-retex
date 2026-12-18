@@ -64,6 +64,8 @@ export async function activate(ctx: vscode.ExtensionContext) {
 		await store.cleanStaging();
 		if (!(await store.hasCurrent()) && !(await installFirst())) {
 			void updateStatus();
+			// A fixed version of this extension must still reach users whose retex install failed.
+			void checkExtensionUpdate(false).catch((e) => log(`拡張機能の更新を確認できませんでした: ${e instanceof Error ? e.message : e}`));
 			return;
 		}
 	}
@@ -93,7 +95,7 @@ async function installFirst(): Promise<boolean> {
 		await context.globalState.update("lastCheck", Date.now());
 		return true;
 	} catch (e) {
-		fail("retex をインストールできませんでした", e);
+		fail("retex をインストールできませんでした（ウィンドウを再読み込みするとやり直します）", e);
 		return false;
 	}
 }

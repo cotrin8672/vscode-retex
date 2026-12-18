@@ -80,6 +80,26 @@ export async function versionOf(exe: string): Promise<string | undefined> {
 	}
 }
 
+const LOCK_CODES = new Set(["EPERM", "EACCES", "EBUSY"]);
+
+/**
+ * Retry fn while Windows reports the file as locked. Antivirus scanners hold a freshly downloaded
+ * executable open for a while after it first runs, and renaming its folder fails meanwhile.
+ */
+export async function retryWhileLocked<T>(fn: () => Promise<T>, timeoutMs = 30_000, delayMs = 250): Promise<T> {
+	const end = Date.now() + timeoutMs;
+	for (;;) {
+		try {
+			return await fn();
+		} catch (e: any) {
+			if (!LOCK_CODES.has(e?.code) || Date.now() >= end) throw e;
+			await new Promise((r) => setTimeout(r, delayMs));
+		}
+	}
+}
+
+const rename = (from: string, to: string) => retryWhileLocked(() => fs.rename(from, to));
+
 async function exists(p: string): Promise<boolean> {
 	return fs.access(p).then(() => true, () => false);
 }
@@ -143,7 +163,7 @@ export class Store {
 			await run(exe, ["prepare"], { timeout: 15 * 60_000 });
 			const ready = path.join(staging, "ready");
 			await fs.mkdir(ready);
-			await fs.rename(exe, path.join(ready, exeName()));
+			await rename(exe, path.join(ready, exeName()));
 			return ready;
 		} catch (e) {
 			await fs.rm(staging, { recursive: true, force: true });
@@ -155,9 +175,9 @@ export class Store {
 	async commit(ready: string): Promise<void> {
 		const current = path.dirname(this.current);
 		const prev = path.dirname(this.previous);
-		await fs.rm(prev, { recursive: true, force: true });
-		if (await exists(current)) await fs.rename(current, prev);
-		await fs.rename(ready, current);
+		await retryWhileLocked(() => fs.rm(prev, { recursive: true, force: true }));
+		if (await exists(current)) await rename(current, prev);
+		await rename(ready, current);
 		await this.cleanStaging();
 	}
 
@@ -166,15 +186,16 @@ export class Store {
 		const current = path.dirname(this.current);
 		const prev = path.dirname(this.previous);
 		const swap = path.join(this.dir, "swap");
-		await fs.rm(swap, { recursive: true, force: true });
-		await fs.rename(current, swap);
-		await fs.rename(prev, current);
-		await fs.rename(swap, prev);
+		await retryWhileLocked(() => fs.rm(swap, { recursive: true, force: true }));
+		await rename(current, swap);
+		await rename(prev, current);
+		await rename(swap, prev);
 	}
 
 	async cleanStaging(): Promise<void> {
 		for (const name of await fs.readdir(this.dir).catch(() => [] as string[])) {
-			if (name.startsWith("staging-")) await fs.rm(path.join(this.dir, name), { recursive: true, force: true });
+			// Best effort: a scanner may still hold a file; the next start cleans it up.
+			if (name.startsWith("staging-")) await fs.rm(path.join(this.dir, name), { recursive: true, force: true }).catch(() => {});
 		}
 	}
 }

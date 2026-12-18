@@ -1,6 +1,6 @@
 import * as assert from "node:assert/strict";
 import { test } from "node:test";
-import { assetSuffix, compareVersions, parseReleases, pickRelease } from "../retex";
+import { assetSuffix, compareVersions, parseReleases, pickRelease, retryWhileLocked } from "../retex";
 
 const gitlab = [
 	{
@@ -45,6 +45,21 @@ test("pickRelease skips releases younger than the minimum age", () => {
 	assert.equal(pickRelease(win, 3, now)?.version, "2.10.9");
 	assert.equal(pickRelease(win, 0, now)?.version, "2.10.10");
 	assert.equal(pickRelease(win, 30, now), undefined);
+});
+
+test("retryWhileLocked retries Windows lock errors, then gives up; other errors fail at once", async () => {
+	const locked = () => Object.assign(new Error("EPERM: operation not permitted, rename"), { code: "EPERM" });
+	let calls = 0;
+	assert.equal(await retryWhileLocked(async () => (++calls < 3 ? Promise.reject(locked()) : "ok"), 1000, 1), "ok");
+	assert.equal(calls, 3);
+
+	calls = 0;
+	await assert.rejects(retryWhileLocked(async () => { calls++; throw locked(); }, 30, 5), /EPERM/);
+	assert.ok(calls > 1);
+
+	calls = 0;
+	await assert.rejects(retryWhileLocked(async () => { calls++; throw Object.assign(new Error("nope"), { code: "ENOENT" }); }, 1000, 1), /nope/);
+	assert.equal(calls, 1);
 });
 
 test("assetSuffix covers the published builds only", () => {
