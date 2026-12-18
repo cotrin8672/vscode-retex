@@ -12,7 +12,7 @@
 
 ## インストール
 
-1. [Releases](https://github.com/cotrin8672/vscode-retex/releases) から `vscode-retex-*.vsix` をダウンロードします。
+1. [vscode-retex.vsix](https://github.com/cotrin8672/vscode-retex/releases/latest/download/vscode-retex.vsix)（常に最新版）をダウンロードします。
 2. VS Code の拡張機能ビューの「…」メニューから「VSIX からのインストール...」を選び、ダウンロードしたファイルを指定します。WSL で使う場合は、WSL のフォルダを開いた状態で入れてください。
 3. `.tex` ファイルを開くと、retex のインストールが始まります。
 
@@ -34,7 +34,8 @@
 ```sh
 npm install
 npm test          # ロジックのテスト
-npm run package   # vscode-retex-x.y.z.vsix を作る
+npm run package   # vscode-retex.vsix を作る
 ```
 
-リリースは `package.json` の `version` を上げて `npm run package` し、`gh release create vX.Y.Z vscode-retex-X.Y.Z.vsix` で作ります。
+リリースは `package.json` の `version` を上げて `npm run package` し、`gh release create vX.Y.Z vscode-retex.vsix` で作ります。
+ファイル名を `vscode-retex.vsix` に固定しているので、上のリンクが常に最新版を指します。
